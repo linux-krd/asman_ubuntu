@@ -11,8 +11,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/light-fa.png" width="48%">
-  <img src="docs/screenshots/dark-fa.png" width="48%">
+  <img src="https://github.com/linux-krd/asman_ubuntu/blob/main/docs/screenshots/Screenshot%20From%202026-12-19%2022-09-21.png" width="48%">
 </p>
 
 > Screenshots use sample data.
