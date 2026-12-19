@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="fa"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>آسمان</title>
+<style>
+@font-face{font-family:"Vazirmatn";src:url(fonts/Vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:block}
+:root{--bg:#fff;--fg:#222;--sub:#8a8f98;--tile:#f3f4f6;--line:#e6e8eb;--bar:#e1e4e8;--page:#fff;--btn:#555;--chart:#666}
+[data-theme=dark]{--bg:#1b1f27;--fg:#f1f3f6;--sub:#8e97a8;--tile:#262c38;--line:#353c4a;--bar:#1d222c;--page:#141820;--btn:#cfd5df;--chart:#aab2c0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--page);font-family:"Vazirmatn","Inter","Noto Sans",sans-serif;color:var(--fg);overflow:hidden}
+button{font-family:inherit}
+#app{position:relative;height:100%;display:flex;justify-content:center;background:var(--page);overflow:hidden}
+#card{position:relative;height:100%;width:100%;max-width:440px;flex:none;background:var(--bg);overflow:hidden}
+#side{position:relative;height:100%;flex:1;max-width:460px;min-width:360px;background:var(--page);overflow-y:auto;padding:0 16px 30px;border-left:1px solid var(--line)}
+#side::-webkit-scrollbar{width:0}
+.xbtn{position:absolute;top:10px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(128,128,128,.14);color:var(--btn);font-size:16px;cursor:pointer;z-index:6;line-height:32px}
+.xbtn:hover{background:rgba(220,60,60,.85);color:#fff}
+#xl{left:10px}
+.shead{position:sticky;top:0;height:52px;background:var(--page);z-index:5;margin:0 -16px 6px;display:flex;align-items:center;padding:0 18px}
+.shead span{font-size:17px;font-weight:600;color:var(--fg)}
+#xr{right:10px;top:10px}
+.art{position:absolute;top:0;left:0;width:100%;height:330px;pointer-events:none}
+.top{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:center;z-index:3;pointer-events:none}
+#cityName{font-size:15px;font-weight:500}
+.dots{position:absolute;top:36px;left:0;right:0;display:flex;justify-content:center;gap:5px}
+.dots i{width:4px;height:4px;border-radius:50%;background:#bbb;cursor:pointer}.dots i.on{background:var(--fg)}
+.menu{position:absolute;right:12px;top:10px;width:32px;height:32px;border:0;background:none;cursor:pointer;z-index:4}
+.menu span{display:block;width:16px;height:1.5px;background:var(--btn);margin:4px auto}
+.pinb{position:absolute;left:12px;top:10px;width:32px;height:32px;border:0;background:none;cursor:pointer;font-size:18px;color:#bbb;z-index:4}.pinb.on{color:#e6a700}
+.main{position:absolute;top:370px;left:0;right:0;text-align:center}
+.temp{display:flex;justify-content:center;align-items:flex-start;gap:6px}
+.temp b{font-size:110px;font-weight:200;line-height:100px;letter-spacing:-4px}
+.temp sup{font-size:48px;font-weight:200;line-height:60px}
+.cond{text-align:left;padding-top:30px;min-width:86px}
+.cond div:first-child{font-size:20px}
+.cond small{display:block;font-size:11px;color:var(--sub);margin-top:3px}
+.stats{display:flex;justify-content:space-around;margin:36px 20px 0}
+.stats div{font-size:17px;font-weight:300}.stats small{display:block;font-size:11px;color:var(--sub);margin-top:2px}
+.chart{position:absolute;left:0;right:0;bottom:0;height:150px;border-top:1px solid var(--line);overflow-x:auto;overflow-y:hidden}
+.chart::-webkit-scrollbar{height:0}
+.chart svg{display:block}.ct{fill:var(--chart);font-family:inherit}
+.nav{position:absolute;top:50%;width:30px;height:60px;border:0;background:none;font-size:26px;color:#aaa;cursor:pointer;z-index:2}
+#prev{left:2px}#next{right:2px}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--sub);text-align:center;padding:30px}
+.empty button,.btn{border:0;background:#ffc233;color:#442;border-radius:10px;padding:10px 20px;font-size:15px;cursor:pointer}
+/* tiles */
+.tile{background:var(--tile);border-radius:16px;padding:14px 16px;position:relative;min-height:0}
+.tile h5{font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--sub);font-weight:500;margin-bottom:8px}
+.big{font-size:34px;font-weight:400;line-height:1.15}
+.note{font-size:13px;margin-top:10px;color:var(--fg)}
+.sm{font-size:12px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.grid .tile{min-height:170px;display:flex;flex-direction:column}
+.grid .tile .note{margin-top:auto;padding-top:8px}
+.full{margin-top:10px}
+.kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.kv:last-child{border:0}.kv span:last-child{color:var(--sub)}
+.split{display:flex;align-items:center;gap:10px}.split>div:first-child{flex:1}
+.dr{display:grid;grid-template-columns:58px 30px 36px 1fr 36px;align-items:center;gap:6px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:16px}
+.dr:last-child{border:0}.dr img{width:24px;height:24px}.dr .lo{color:var(--sub);text-align:right}.dr .hi{text-align:right}
+.bar{position:relative;height:5px;border-radius:3px;background:var(--bar)}.bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#55c1f0,#5fd3d0)}.bar b{position:absolute;top:-1px;width:7px;height:7px;border-radius:50%;background:var(--fg);box-shadow:0 0 0 2px var(--tile)}
+.uvbar{height:5px;border-radius:3px;background:linear-gradient(90deg,#4cd04c,#f2d200,#f58a1f,#e5342f,#c02fd1);position:relative;margin-top:14px}.uvbar b{position:absolute;top:-2px;width:9px;height:9px;border-radius:50%;background:#fff;border:1px solid #888}
+/* settings */
+#settings{position:absolute;inset:0;background:var(--page);z-index:10;overflow-y:auto;padding:16px 18px 40px;display:none}
+#settings.open{display:block}
+#settings>div{max-width:520px;margin:0 auto}
+#settings h2{font-size:20px;font-weight:500;margin:6px 0 16px;display:flex;align-items:center;gap:10px}
+#settings h3{font-size:12px;text-transform:uppercase;color:var(--sub);margin:22px 4px 8px}
+.card{background:var(--tile);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font-size:15px;gap:8px}
+.row:last-child{border:0}.row .sub{font-size:12px;color:var(--sub)}
+.row button{border:0;background:none;font-size:18px;cursor:pointer;color:#c33}
+.row button.pin{color:#bbb}.row button.pin.on{color:#e6a700}
+.rtl{direction:rtl}
+input[type=text]{width:100%;border:0;padding:13px 14px;font-size:16px;outline:0;background:var(--tile);color:var(--fg);font-family:inherit}
+.seg{display:flex;background:var(--bar);border-radius:8px;padding:2px}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:6px;font-size:14px;cursor:pointer;color:var(--fg)}
+.seg button.on{background:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.res{cursor:pointer}.res:hover{background:rgba(255,194,51,.18)}
+.back{border:0;background:none;font-size:24px;cursor:pointer;color:var(--btn)}
+body.rtlm #side,body.rtlm #settings>div{direction:rtl}
+body.rtlm #app{direction:rtl}body.rtlm #card{direction:ltr}body.rtlm #side{border-left:0;border-right:1px solid var(--line)}body.rtlm .cond{text-align:right}
+.dr .lo,.dr .hi{text-align:center!important;direction:ltr}
+body.rtlm .big{direction:ltr;text-align:right}body.rtlm .kv span:last-child{direction:ltr}
+.apill{position:absolute;left:84px;top:14px;height:24px;padding:0 10px;border:0;border-radius:12px;background:rgba(128,128,128,.16);color:var(--btn);font-size:12px;cursor:pointer;z-index:6}
+.apill:hover{background:#ffc233;color:#442}
+#apiModal{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none;align-items:center;justify-content:center;padding:20px}
+#apiModal.open{display:flex}
+#apiModal>div{background:var(--bg);border-radius:16px;padding:18px;width:100%;max-width:440px;max-height:90%;overflow-y:auto;position:relative}
+.kin{width:100%;border:1px solid var(--sub);border-radius:8px;padding:9px 10px;margin-top:6px;font-size:13px;background:var(--bg);color:var(--fg);direction:ltr;font-family:monospace}
+.aprov{margin-top:12px}.aprov .lbl{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.aprov .dom{font-size:11px;color:var(--sub)}
+.lnk{font-size:12px;color:#3b82f6;cursor:pointer;direction:ltr;text-decoration:underline}.lnk:hover{color:#1d5fd1}
+.anote{font-size:12px;color:#d9822b;margin-top:10px}
+.cmplist{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.cmp{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.06);white-space:nowrap;overflow:hidden}
+.cmp .nm{font-weight:600;font-size:13px;min-width:96px;flex:none}
+.cmp .ic{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#6b8fe0,#4f6fc4);display:flex;align-items:center;justify-content:center;flex:none}
+.cmp .ic img{width:22px;height:22px}.cmp .tp{font-size:22px;font-weight:300;direction:ltr;min-width:46px;text-align:center;flex:none}
+.cmp .mt{color:var(--sub);font-size:11.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.cmp .mt b{color:var(--fg);font-weight:500}
+.credits{text-align:center;font-size:11px;color:var(--sub);margin:16px 0 0;direction:ltr}
+.logo{width:100%;max-width:340px;height:auto}[data-theme=dark] .logo{filter:invert(1)}
+.stabs{margin-bottom:14px}.stabs button{flex:1}
+@media(max-width:800px){#side{display:none}}
+</style></head><body>
+<div id="app">
+  <div id="card">
+    <div id="art" class="art"></div>
+        <div class="top"><span id="cityName"></span></div>
+    <div class="dots" id="dots"></div>
+    <button class="pinb" id="pinb">★</button>
+    <button class="menu" id="menuBtn"><span></span><span></span><span></span></button>
+    <button class="nav" id="prev">‹</button><button class="nav" id="next">›</button>
+    <div class="main" id="main"></div>
+    <div class="chart" id="chart"></div>
+    <div class="empty" id="empty" style="display:none"><div id="emptyTxt" style="font-size:16px"></div><button id="emptyBtn"></button></div>
+  </div>
+  <div id="side"><div class="shead"><span id="sideTitle"></span></div><div id="sideBody"></div></div>
+  <div id="settings"></div>
+</div>
+<script>
+const T={
+ en:{hum:'Humidity',vis:'Visibility',uv:'UV Index',now:'NOW',today:'Today',days10:'10-day forecast',settings:'Settings',add:'Add a city',search:'Search any city in the world…',cities:'My cities',units:'Units',temp:'Temperature',dist:'Distance',lang:'Language',pin:'Show in top bar',noc:'No city yet. Add one in settings.',addb:'Add city',noRes:'No results',tabAbout:'About',about:'Asman is a weather app made by Kurd Linux, open source under the GPL 3.0 license, for current conditions and a 10-day forecast.',more:'More details',hOm:'No key needed. A key is only for the commercial plan.',hWa:'Sign up (free) → Dashboard → copy your API key.',hOw:'Sign up → My API keys → copy the key. The app uses One Call 3.0, which needs its own subscription (free daily quota).',cmp:'Compare sources',nokey:'API key needed',unav:'Unavailable',tabCity:'Add a city',tabApi:'API keys',tabUnits:'Units',api:'Weather API keys',apiHelp:'Choose the data source and paste your API key.',prov:'Data source',keyPh:'API key',optional:'optional',apiFail:'Selected source failed; showing Open-Meteo.',apiNeed:'API key required for this source; using Open-Meteo.',
+  feels:'Feels like',fWind:'Wind is making it feel colder.',fHum:'Humidity is making it feel warmer.',fSame:'Similar to the actual temperature.',avg:'Averages',aAbove:'above average daily high',aBelow:'below average daily high',aSame:'near average daily high',avgT:'Average',precip:'Precipitation',pNone:'None expected in next 10 days.',pSome:'Next 10 days: ',press:'Pressure',low:'Low',high:'High',
+  vClear:'Perfectly clear view.',vGood:'Good visibility.',vLow:'Reduced visibility.',dew:'The dew point is {x} right now.',wind:'Wind',gusts:'Gusts',dir:'Direction',moon:'Moon',illum:'Illumination',age:'Moon age',nfull:'Next full moon',days:'days',sunrise:'Sunrise',sunset:'Sunset',uvmax:'Max today: ',
+  uvl:['Low','Moderate','High','Very high','Extreme'],ph:['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'],
+  c:{sunny:'Sunny','clear-night':'Clear',partly:'Partly cloudy',cloudy:'Cloudy',rain:'Rain',storm:'Thunderstorm',snow:'Snow',fog:'Fog',haze:'Haze'}},
+ fa:{hum:'رطوبت',vis:'دید',uv:'شاخص UV',now:'اکنون',today:'امروز',days10:'پیش‌بینی ۱۰ روزه',settings:'تنظیمات',add:'افزودن شهر',search:'جستجوی هر شهر در جهان…',cities:'شهرهای من',units:'واحدها',temp:'دما',dist:'فاصله',lang:'زبان',pin:'نمایش در نوار بالا',noc:'هنوز شهری نیست. از تنظیمات اضافه کنید.',addb:'افزودن شهر',noRes:'نتیجه‌ای نیست',tabAbout:'درباره',about:'آسمان، اپ هواشناسی ساخته‌شده توسط کورد لینوکس، منبع باز تحت مجوز GPL 3.0، برای نمایش وضعیت هوا و پیش‌بینی ۱۰ روزه.',more:'جزئیات بیشتر',hOm:'کلید لازم نیست؛ کلید فقط برای طرح تجاری است.',hWa:'ثبت‌نام رایگان ← داشبورد ← کپی کلید API.',hOw:'ثبت‌نام ← My API keys ← کپی کلید. برنامه از One Call 3.0 استفاده می‌کند که اشتراک جدا دارد (سهمیهٔ رایگان روزانه).',cmp:'مقایسه منابع',nokey:'کلید API لازم است',unav:'در دسترس نیست',tabCity:'افزودن شهر',tabApi:'کلید API',tabUnits:'واحدها',api:'کلید API هواشناسی',apiHelp:'منبع داده را انتخاب و کلید API را بچسبانید.',prov:'منبع داده',keyPh:'کلید API',optional:'اختیاری',apiFail:'منبع انتخابی کار نکرد؛ Open-Meteo نمایش داده می‌شود.',apiNeed:'این منبع کلید API می‌خواهد؛ از Open-Meteo استفاده شد.',
+  feels:'دمای حس‌شده',fWind:'باد هوا را سردتر می‌کند.',fHum:'رطوبت هوا را گرم‌تر حس می‌دهد.',fSame:'نزدیک به دمای واقعی.',avg:'میانگین‌ها',aAbove:'بالاتر از میانگین بیشینهٔ روزانه',aBelow:'پایین‌تر از میانگین بیشینهٔ روزانه',aSame:'نزدیک به میانگین بیشینهٔ روزانه',avgT:'میانگین',precip:'بارش',pNone:'در ۱۰ روز آینده بارشی نیست.',pSome:'۱۰ روز آینده: ',press:'فشار',low:'کم',high:'زیاد',
+  vClear:'دید کاملاً صاف.',vGood:'دید خوب.',vLow:'دید کم.',dew:'نقطهٔ شبنم الان {x} است.',wind:'باد',gusts:'تندباد',dir:'جهت',moon:'ماه',illum:'روشنایی',age:'سن ماه',nfull:'ماه کامل بعدی',days:'روز',sunrise:'طلوع',sunset:'غروب',uvmax:'بیشینهٔ امروز: ',
+  uvl:['کم','متوسط','زیاد','خیلی زیاد','شدید'],ph:['ماه نو','هلال رو به رشد','تربیع اول','بدر رو به رشد','ماه کامل','بدر رو به کاهش','تربیع آخر','هلال رو به کاهش'],
+  c:{sunny:'آفتابی','clear-night':'صاف',partly:'نیمه‌ابری',cloudy:'ابری',rain:'بارانی',storm:'رعد و برق',snow:'برفی',fog:'مه‌آلود',haze:'غبارآلود'}},
+ ckb:{hum:'شێ',vis:'دیتن',uv:'UV',now:'ئێستا',today:'ئەمڕۆ',days10:'پێشبینی ١٠ ڕۆژ',settings:'ڕێکخستنەکان',add:'زیادکردنی شار',search:'گەڕان بۆ هەر شارێک…',cities:'شارەکانم',units:'یەکەکان',temp:'پلەی گەرمی',dist:'مەودا',lang:'زمان',pin:'پیشاندان لە بارەکەی سەرەوە',noc:'هێشتا شار نییە. لە ڕێکخستنەکان زیادی بکە.',addb:'زیادکردنی شار',noRes:'ئەنجام نییە',tabAbout:'دەربارە',about:'ئاسمان، ئەپی کەشناسی دروستکراوی کورد لینوکس، سەرچاوە کراوە لەژێر مۆڵەتی GPL 3.0، بۆ پیشاندانی دۆخی کەش و پێشبینی ١٠ ڕۆژ.',more:'وردەکاری زیاتر',hOm:'پێویستی بە کلیل نییە؛ کلیل تەنیا بۆ پلانی بازرگانییە.',hWa:'تۆمارکردنی خۆڕایی ← داشبۆرد ← کۆپیکردنی کلیلی API.',hOw:'تۆمارکردن ← My API keys ← کۆپیکردنی کلیل. ئەپەکە One Call 3.0 بەکاردەهێنێت کە ئابوونەی جیاوازی دەوێت (بەشی ڕۆژانەی خۆڕایی).',cmp:'بەراوردکردنی سەرچاوەکان',nokey:'کلیلی API پێویستە',unav:'بەردەست نییە',tabCity:'زیادکردنی شار',tabApi:'کلیلی API',tabUnits:'یەکەکان',api:'کلیلی API ـی کەشناسی',apiHelp:'سەرچاوەی داتا هەڵبژێرە و کلیلی API بلکێنە.',prov:'سەرچاوەی داتا',keyPh:'کلیلی API',optional:'ئارەزوومەندانە',apiFail:'سەرچاوەی هەڵبژێردراو کاری نەکرد؛ Open-Meteo پیشان دەدرێت.',apiNeed:'ئەم سەرچاوەیە کلیلی API دەوێت؛ Open-Meteo بەکارهات.',
+  feels:'هەستپێکراو',fWind:'با هەوا سارد دەکاتەوە.',fHum:'شێ هەوا گەرمتر دەکات.',fSame:'نزیکە لە پلەی ڕاستەقینە.',avg:'تێکڕا',aAbove:'سەروو تێکڕای بەرزترینی ڕۆژانە',aBelow:'خوار تێکڕای بەرزترینی ڕۆژانە',aSame:'نزیک تێکڕای بەرزترینی ڕۆژانە',avgT:'تێکڕا',precip:'بارین',pNone:'لە ١٠ ڕۆژی داهاتوودا بارین نییە.',pSome:'١٠ ڕۆژی داهاتوو: ',press:'پەستان',low:'نزم',high:'بەرز',
+  vClear:'دیمەنێکی ڕوون.',vGood:'دیتنی باش.',vLow:'دیتنی کەم.',dew:'خاڵی شەونم ئێستا {x}ـە.',wind:'با',gusts:'تەوژم',dir:'ئاڕاستە',moon:'مانگ',illum:'ڕووناکی',age:'تەمەنی مانگ',nfull:'مانگی تەواوی داهاتوو',days:'ڕۆژ',sunrise:'هەڵهاتن',sunset:'ئاوابوون',uvmax:'بەرزترینی ئەمڕۆ: ',
+  uvl:['نزم','مامناوەند','بەرز','زۆر بەرز','وەک ئەنتەر'],ph:['مانگی نوێ','هیلالی گەشەکەر','چارەکی یەکەم','مانگی گەشەکەر','مانگی تەواو','مانگی بچووکبووە','چارەکی کۆتایی','هیلالی بچووکبووە'],
+  c:{sunny:'هەتاوی','clear-night':'ساماڵ',partly:'کەمێک هەور',cloudy:'هەوراوی',rain:'بارانی',storm:'هەورەتریشقە',snow:'بەفر',fog:'تەم',haze:'تەمومژ'}}
+};
+T.ckb.uvl[4]='زۆر زۆر بەرز';
+const def={cities:[],pinned:0,cur:0,unit:'C',dist:'km',lang:'ckb',provider:'openmeteo',keys:{openmeteo:'',weatherapi:'',owm:''}};
+let S=Object.assign({},def);
+try{const s=JSON.parse(window.__STATE__||'null');if(s)S=Object.assign(S,s)}catch(e){}
+S.keys=Object.assign({openmeteo:'',weatherapi:'',owm:''},S.keys||{});
+const W={},AVG={};
+const $=id=>document.getElementById(id);
+const t=()=>T[S.lang]||T.en;
+function post(o){try{window.webkit.messageHandlers.bridge.postMessage(JSON.stringify(o))}catch(e){}}
+function save(){post({type:'save',state:S})}
+const DG={fa:'۰۱۲۳۴۵۶۷۸۹',ckb:'٠١٢٣٤٥٦٧٨٩'};
+function dig(str){const m=DG[S.lang];return m?String(str).replace(/[0-9]/g,d=>m[d]):String(str)}
+function localize(root){
+ if(!DG[S.lang])return;
+ const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){if(/[0-9]/.test(n.nodeValue)){const p=n.parentNode&&n.parentNode.nodeName;if(p==='SCRIPT'||p==='STYLE')continue;n.nodeValue=dig(n.nodeValue)}}
+}
+function applyLang(){document.body.classList.toggle('rtlm',S.lang!=='en');document.documentElement.lang=S.lang==='ckb'?'ckb':S.lang}
+function closeApp(){post({type:'close'})}
+function setDark(d){document.documentElement.dataset.theme=d?'dark':'light'}
+setDark(typeof window.__DARK__==='boolean'?window.__DARK__:matchMedia('(prefers-color-scheme: dark)').matches);
+const cv=c=>S.unit==='F'?c*9/5+32:c;
+const dv=m=>S.dist==='mi'?(m/1609.34):(m/1000);
+const sv=k=>S.dist==='mi'?k/1.609:k, su=()=>S.dist==='mi'?'mph':'km/h';
+const R=v=>Math.round(v);
+function cond(code,vis,day){
+ if(code===1000)return'haze';
+ if(code>=95&&code<1000)return'storm';
+ if((code>=71&&code<=77)||code===85||code===86)return'snow';
+ if((code>=51&&code<=67)||(code>=80&&code<=82))return'rain';
+ if(code===45||code===48)return'fog';
+ if(code<=3&&vis!=null&&vis<5000)return'haze';
+ if(code===0)return day?'sunny':'clear-night';
+ if(code<=2)return'partly';
+ return'cloudy';
+}
+
+/* ---------- providers ---------- */
+function wa2code(c){
+ if(c===1000)return 0;if(c===1003)return 2;if(c===1006||c===1009)return 3;
+ if([1030].includes(c))return 1000;if([1135,1147].includes(c))return 45;
+ if([1087,1273,1276,1279,1282].includes(c))return 95;
+ if([1066,1114,1117,1210,1213,1216,1219,1222,1225,1255,1258,1237,1261,1264].includes(c))return 71;
+ return 61;
+}
+function ow2code(id){
+ if(id>=200&&id<300)return 95;if(id>=300&&id<600)return 61;if(id>=600&&id<700)return 71;
+ if(id===741)return 45;if(id>=700&&id<800)return 1000;
+ if(id===800)return 0;if(id===801||id===802)return 2;return 3;
+}
+const iso=(u,off)=>new Date((u+off)*1000).toISOString().substr(0,16);
+async function fetchOM(c){
+ const key=S.keys.openmeteo.trim();
+ const base=key?'https://customer-api.open-meteo.com':'https://api.open-meteo.com';
+ const u=`${base}/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl,dew_point_2m&hourly=temperature_2m,weather_code,visibility,is_day,uv_index,pressure_msl&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_sum,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=10`+(key?`&apikey=${encodeURIComponent(key)}`:'');
+ const j=await (await fetch(u)).json();
+ if(!j.current)throw new Error('om');
+ const cu=j.current,h=j.hourly,d=j.daily;
+ return{temp:cu.temperature_2m,hum:cu.relative_humidity_2m,feels:cu.apparent_temperature,code:cu.weather_code,day:cu.is_day,wind:cu.wind_speed_10m,gust:cu.wind_gusts_10m,wdir:cu.wind_direction_10m,pres:cu.pressure_msl,dew:cu.dew_point_2m,now:cu.time,
+  h:{time:h.time,temp:h.temperature_2m,code:h.weather_code,vis:h.visibility,day:h.is_day,uv:h.uv_index,pres:h.pressure_msl},
+  d:{time:d.time,hi:d.temperature_2m_max,lo:d.temperature_2m_min,code:d.weather_code,precip:d.precipitation_sum,sunrise:d.sunrise,sunset:d.sunset,uvmax:d.uv_index_max}};
+}
+async function fetchWA(c){
+ const j=await (await fetch(`https://api.weatherapi.com/v1/forecast.json?key=${encodeURIComponent(S.keys.weatherapi.trim())}&q=${c.lat},${c.lon}&days=10&aqi=no&alerts=no`)).json();
+ if(!j.current||j.error)throw new Error('wa');
+ const cu=j.current,fd=j.forecast.forecastday;
+ const hrs=[].concat(...fd.map(x=>x.hour));
+ const t24=x=>{const m=/(\d+):(\d+)\s*(AM|PM)/i.exec(x);let H=+m[1];if(/PM/i.test(m[3])&&H<12)H+=12;if(/AM/i.test(m[3])&&H===12)H=0;return String(H).padStart(2,'0')+':'+m[2]};
+ const nowIso=cu.last_updated.replace(' ','T');
+ let k=0;hrs.forEach((x,n)=>{if(x.time.replace(' ','T')<=nowIso)k=n});
+ return{temp:cu.temp_c,hum:cu.humidity,feels:cu.feelslike_c,code:wa2code(cu.condition.code),day:cu.is_day,wind:cu.wind_kph,gust:cu.gust_kph,wdir:cu.wind_degree,pres:cu.pressure_mb,dew:hrs[k].dewpoint_c,now:nowIso,
+  h:{time:hrs.map(x=>x.time.replace(' ','T')),temp:hrs.map(x=>x.temp_c),code:hrs.map(x=>wa2code(x.condition.code)),vis:hrs.map(x=>x.vis_km*1000),day:hrs.map(x=>x.is_day),uv:hrs.map(x=>x.uv),pres:hrs.map(x=>x.pressure_mb)},
+  d:{time:fd.map(x=>x.date),hi:fd.map(x=>x.day.maxtemp_c),lo:fd.map(x=>x.day.mintemp_c),code:fd.map(x=>wa2code(x.day.condition.code)),precip:fd.map(x=>x.day.totalprecip_mm),sunrise:fd.map(x=>x.date+'T'+t24(x.astro.sunrise)),sunset:fd.map(x=>x.date+'T'+t24(x.astro.sunset)),uvmax:fd.map(x=>x.day.uv)}};
+}
+async function fetchOW(c){
+ const j=await (await fetch(`https://api.openweathermap.org/data/3.0/onecall?lat=${c.lat}&lon=${c.lon}&units=metric&exclude=minutely,alerts&appid=${encodeURIComponent(S.keys.owm.trim())}`)).json();
+ if(!j.current)throw new Error('ow');
+ const o=j.timezone_offset||0,cu=j.current;
+ return{temp:cu.temp,hum:cu.humidity,feels:cu.feels_like,code:ow2code(cu.weather[0].id),day:/d$/.test(cu.weather[0].icon)?1:0,wind:cu.wind_speed*3.6,gust:(cu.wind_gust||cu.wind_speed)*3.6,wdir:cu.wind_deg,pres:cu.pressure,dew:cu.dew_point,now:iso(cu.dt,o),
+  h:{time:j.hourly.map(x=>iso(x.dt,o)),temp:j.hourly.map(x=>x.temp),code:j.hourly.map(x=>ow2code(x.weather[0].id)),vis:j.hourly.map(x=>x.visibility??10000),day:j.hourly.map(x=>/d$/.test(x.weather[0].icon)?1:0),uv:j.hourly.map(x=>x.uvi),pres:j.hourly.map(x=>x.pressure)},
+  d:{time:j.daily.map(x=>iso(x.dt,o).substr(0,10)),hi:j.daily.map(x=>x.temp.max),lo:j.daily.map(x=>x.temp.min),code:j.daily.map(x=>ow2code(x.weather[0].id)),precip:j.daily.map(x=>(x.rain||0)+(x.snow||0)),sunrise:j.daily.map(x=>iso(x.sunrise,o)),sunset:j.daily.map(x=>iso(x.sunset,o)),uvmax:j.daily.map(x=>x.uvi)}};
+}
+async function load(i){
+ const c=S.cities[i];if(!c)return;
+ const ok=k=>S.keys[k].trim().length>0;
+ const safe=async f=>{try{return await f()}catch(e){return null}};
+ const [om,wa,ow]=await Promise.all([safe(()=>fetchOM(c)),ok('weatherapi')?safe(()=>fetchWA(c)):'nokey',ok('owm')?safe(()=>fetchOW(c)):'nokey']);
+ const R3={openmeteo:om,weatherapi:wa,owm:ow};
+ let n=R3[S.provider],note='';
+ if(!n||n==='nokey'){note=n==='nokey'?'apiNeed':'apiFail';n=om}
+ window._apiNote=note;
+ CMP[i]=Object.fromEntries(Object.entries(R3).map(([k,v])=>[k,v&&v!=='nokey'?sumry(v):v]));
+ if(n){
+  const h=n.h,d=n.d;let k=0;h.time.forEach((x,q)=>{if(x<=n.now)k=q});
+  W[i]={temp:n.temp,hum:n.hum,feels:n.feels,code:n.code,day:n.day,wind:n.wind,gust:n.gust,wdir:n.wdir,pres:n.pres,dew:n.dew,now:n.now,
+   ptrend:(h.pres[k+3]!=null?h.pres[k+3]:n.pres)-n.pres,
+   vis:h.vis[k],uv:h.uv[k]!=null?h.uv[k]:0,hi:d.hi[0],lo:d.lo[0],
+   precip:d.precip,sunrise:d.sunrise[0],sunset:d.sunset[0],uvmax:d.uvmax[0],
+   days:d.time.map((x,q)=>({d:x,hi:d.hi[q],lo:d.lo[q],code:d.code[q]})),
+   hours:Array.from({length:9},(_,q)=>({time:h.time[k+q],temp:h.temp[k+q],code:h.code[k+q],vis:h.vis[k+q],day:h.day[k+q]})).filter(x=>x.time),at:Date.now()};
+  W[i].cond=cond(W[i].code,W[i].vis,W[i].day);
+ }else W[i]=W[i]||null;
+ if(i===S.cur)render();
+ if(i===S.pinned)tray();
+ loadAvg(i);
+}
+const CMP={};
+function sumry(n){let k=0;n.h.time.forEach((x,q)=>{if(x<=n.now)k=q});return{temp:n.temp,feels:n.feels,wind:n.wind,cond:cond(n.code,n.h.vis[k],n.day)}}
+function reloadAll(){Object.keys(W).forEach(k=>delete W[k]);render();S.cities.forEach((_,i)=>load(i))}
+async function loadAvg(i){
+ const c=S.cities[i],w=W[i];if(!c||!w)return;
+ const key=c.lat+','+c.lon+w.now.substr(0,10);
+ if(AVG[key]!==undefined){return}
+ AVG[key]=null;
+ try{
+  const y=+w.now.substr(0,4),md=w.now.substr(5,10),vals=[];
+  const base=new Date(w.now.substr(0,10)+'T12:00');
+  await Promise.all([1,2,3,4,5].map(async n=>{
+   const a=new Date(base);a.setFullYear(y-n);const s=new Date(a),e=new Date(a);s.setDate(s.getDate()-7);e.setDate(e.getDate()+7);
+   const f=x=>x.toISOString().substr(0,10);
+   const j=await (await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${c.lat}&longitude=${c.lon}&start_date=${f(s)}&end_date=${f(e)}&daily=temperature_2m_max&timezone=auto`)).json();
+   j.daily.temperature_2m_max.forEach(v=>{if(v!=null)vals.push(v)});
+  }));
+  if(vals.length)AVG[key]=vals.reduce((p,q)=>p+q,0)/vals.length;
+ }catch(e){}
+ if(i===S.cur)render();
+}
+function tray(){
+ const c=S.cities[S.pinned],w=W[S.pinned];if(!c||!w)return;
+ post({type:'tray',icon:'wk-'+w.cond,label:`${c.name} ${dig(R(cv(w.temp)))}°${S.unit}`});
+}
+function art(k){
+ const dots=(n,col)=>Array.from({length:n},()=>`<circle cx="${180+Math.random()*190}" cy="${40+Math.random()*200}" r="${1+Math.random()*3}" fill="${col}" opacity=".5"/>`).join('');
+ const C=cols=>[270,200,135,70].map((r,i)=>`<circle cx="345" cy="10" r="${r}" fill="${cols[3-i]}"/>`).join('');
+ let s='';
+ if(k==='sunny'||k==='partly')s=C(['#FFC233','#FFD87A','#FFE6A8','#FFF3D6']);
+ else if(k==='clear-night')s=C(['#51619E','#6F7FB8','#9AA6D2','#D3D9EE'])+'<path d="M300 60a30 30 0 1 0 30 40a24 24 0 0 1-30-40z" fill="#F7E7A6"/>';
+ else if(k==='rain'||k==='storm'){s='<path d="M120 0C150 90 260 110 330 150C380 180 400 230 420 250V0z" fill="#B7C3D1" opacity=".75"/><path d="M200 0C230 70 320 90 380 120V0z" fill="#8FA1B5" opacity=".8"/>'+Array.from({length:26},()=>{const x=150+Math.random()*250,y=20+Math.random()*220;return`<line x1="${x}" y1="${y}" x2="${x-6}" y2="${y+16}" stroke="#5D86B8" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>`}).join('');if(k==='storm')s+='<path d="M310 80l-26 46h18l-8 40 34-56h-20l12-30z" fill="#FFC400"/>'}
+ else if(k==='snow'){s='<path d="M120 0C150 90 260 110 330 150C380 180 400 230 420 250V0z" fill="#DCE9F5"/><path d="M200 0C230 70 320 90 380 120V0z" fill="#BCD4EA"/>'+dots(28,'#fff')}
+ else s='<path d="M80 0C90 80 200 90 270 140C330 185 400 190 440 260V0z" fill="#E7E9EB" opacity=".9"/><path d="M150 0C160 60 250 80 310 110C360 135 400 150 440 190V0z" fill="#CDD1D5" opacity=".85"/><path d="M230 0C250 40 320 60 380 70V0z" fill="#B7BCC2" opacity=".8"/>'+dots(34,'#8e949b');
+ return`<svg viewBox="0 0 400 330" preserveAspectRatio="xMaxYMin slice" width="100%" height="100%">${s}</svg>`;
+}
+function chart(w){
+ const hs=w.hours,cw=70,H=150,n=hs.length;
+ const ts=hs.map(h=>cv(h.temp)),mn=Math.min(...ts),mx=Math.max(...ts),rg=Math.max(mx-mn,1);
+ const X=i=>30+i*cw,Y=v=>92-(v-mn)/rg*26;
+ let d=`M${X(0)},${Y(ts[0])}`;
+ for(let i=1;i<n;i++){const m=(X(i-1)+X(i))/2;d+=` C${m},${Y(ts[i-1])} ${m},${Y(ts[i])} ${X(i)},${Y(ts[i])}`}
+ let g=`<svg width="${n*cw+30}" height="${H}"><path d="${d}" fill="none" stroke="#f0d93c" stroke-width="1.6"/>`;
+ hs.forEach((h,i)=>{
+  const k=cond(h.code,h.vis,h.day),y=Y(ts[i]);
+  g+=`<circle cx="${X(i)}" cy="${y}" r="2.6" style="fill:var(--bg)" stroke="#e8d33a" stroke-width="1.3"/>`;
+  g+=`<text class="ct" x="${X(i)}" y="${y-30}" font-size="11" text-anchor="middle">${R(ts[i])}°</text>`;
+  g+=`<image href="icons/wk-${k}.svg" x="${X(i)-9}" y="${y-24}" width="18" height="18"/>`;
+  g+=`<text class="ct" x="${X(i)}" y="130" font-size="11" text-anchor="middle">${i===0?t().now:h.time.substr(11,5)}</text>`;
+ });
+ return g+'</svg>';
+}
+/* ---------- tiles ---------- */
+const D16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+function moonInfo(){
+ const syn=29.530588853,jd=Date.now()/86400000+2440587.5;
+ const age=(((jd-2451550.1)%syn)+syn)%syn,p=age/syn;
+ const illum=(1-Math.cos(2*Math.PI*p))/2;
+ const next=age<syn/2?syn/2-age:syn*1.5-age;
+ return{age,p,illum,next,ph:Math.round(p*8)%8};
+}
+function moonSvg(p){
+ const r=50,cx=60,cy=60,k=Math.cos(2*Math.PI*p),rx=r*Math.abs(k);
+ let d;
+ if(p<.5)d=`M${cx},${cy-r} A${r},${r} 0 0 1 ${cx},${cy+r} A${rx},${r} 0 0 ${k>0?0:1} ${cx},${cy-r}z`;
+ else d=`M${cx},${cy-r} A${r},${r} 0 0 0 ${cx},${cy+r} A${rx},${r} 0 0 ${k>0?1:0} ${cx},${cy-r}z`;
+ return`<svg viewBox="0 0 120 120" width="110" height="110"><circle cx="60" cy="60" r="50" fill="#3b4254"/><path d="${d}" fill="#dfe3ea"/></svg>`;
+}
+function compass(w){
+ let tk='';for(let a=0;a<360;a+=5)tk+=`<line x1="80" y1="${a%90===0?10:a%30===0?10:13}" x2="80" y2="19" stroke="currentColor" opacity="${a%30===0?.55:.25}" stroke-width="1" transform="rotate(${a} 80 80)"/>`;
+ const a=w.wdir*Math.PI/180,pt=(ang,rad)=>[80+rad*Math.sin(ang),80-rad*Math.cos(ang)];
+ const [dx,dy]=pt(a,52),[hx,hy]=pt(a+Math.PI,52),[tx,ty]=pt(a+Math.PI,36);
+ return`<svg viewBox="0 0 160 160" width="150" height="150" style="color:var(--sub)">${tk}
+ <text x="80" y="30" font-size="9" text-anchor="middle" style="fill:var(--fg)">N</text><text x="150" y="83" font-size="9" text-anchor="middle" style="fill:var(--fg)">E</text><text x="80" y="140" font-size="9" text-anchor="middle" style="fill:var(--fg)">S</text><text x="10" y="83" font-size="9" text-anchor="middle" style="fill:var(--fg)">W</text>
+ <line x1="${dx}" y1="${dy}" x2="${dx+(80-dx)*.28}" y2="${dy+(80-dy)*.28}" stroke="var(--fg)" stroke-width="2.4" stroke-linecap="round"/><circle cx="${dx}" cy="${dy}" r="4.5" style="fill:var(--fg)"/>
+ <line x1="${tx}" y1="${ty}" x2="${hx}" y2="${hy}" stroke="var(--fg)" stroke-width="2.4" stroke-linecap="round"/>
+ <text x="80" y="82" font-size="24" font-weight="600" text-anchor="middle" style="fill:var(--fg)">${R(sv(w.wind))}</text><text x="80" y="96" font-size="10" text-anchor="middle" style="fill:var(--fg)">${su()}</text></svg>`;
+}
+function gauge(w){
+ const lo=980,hi=1050,v=Math.min(Math.max(w.pres,lo),hi),fr=(v-lo)/(hi-lo);
+ let tk='';for(let i=0;i<=54;i++){const a=-135+i*5;tk+=`<line x1="80" y1="6" x2="80" y2="${i%9===0?15:12}" stroke="var(--sub)" opacity=".55" stroke-width="1.2" transform="rotate(${a} 80 80)"/>`}
+ const pa=-135+fr*270;
+ return`<svg viewBox="0 0 160 160" width="140" height="140">${tk}<line x1="80" y1="4" x2="80" y2="18" stroke="var(--fg)" stroke-width="3" stroke-linecap="round" transform="rotate(${pa} 80 80)"/>
+ <text x="80" y="70" font-size="18" text-anchor="middle" style="fill:var(--fg)">${w.ptrend>=0?'↑':'↓'}</text>
+ <text x="80" y="92" font-size="19" font-weight="600" text-anchor="middle" style="fill:var(--fg)">${R(w.pres).toLocaleString('en')}</text><text x="80" y="108" font-size="11" text-anchor="middle" style="fill:var(--fg)">hPa</text></svg>`;
+}
+function mins(s){return +s.substr(11,2)*60+ +s.substr(14,2)}
+function sunTile(w,L){
+ const sr=mins(w.sunrise),ss=mins(w.sunset),nw=mins(w.now),noon=(sr+ss)/2,W_=190,H_=70;
+ const f=m=>Math.cos(2*Math.PI*(m-noon)/1440)-Math.cos(2*Math.PI*(sr-noon)/1440);
+ const A=34/(1-Math.cos(2*Math.PI*(sr-noon)/1440)),Y=m=>40-f(m)*A,X=m=>m/1440*W_;
+ let d='';for(let m=0;m<=1440;m+=20)d+=(m?'L':'M')+X(m).toFixed(1)+','+Y(m).toFixed(1);
+ const after=nw<sr||nw>ss,showRise=nw<sr||nw>ss;
+ const big=showRise?w.sunrise.substr(11,5):w.sunset.substr(11,5),title=showRise?L.sunrise:L.sunset,other=showRise?`${L.sunset}: ${w.sunset.substr(11,5)}`:`${L.sunrise}: ${w.sunrise.substr(11,5)}`;
+ return`<div class="tile"><h5>${title}</h5><div class="big">${big}</div>
+ <svg viewBox="0 0 ${W_} ${H_}" width="100%" style="margin-top:8px"><path d="${d}" fill="none" stroke="var(--sub)" stroke-width="2" opacity=".8"/><line x1="0" y1="40" x2="${W_}" y2="40" stroke="var(--sub)" opacity=".6"/><circle cx="${X(nw)}" cy="${Y(nw)}" r="4" style="fill:var(--bg)" stroke="var(--sub)" stroke-width="1.5"/></svg>
+ <div class="sm" style="margin-top:6px">${other}</div></div>`;
+}
+function uvTile(w,L){
+ const u=w.uv,i=u<3?0:u<6?1:u<8?2:u<11?3:4;
+ return`<div class="tile"><h5>${L.uv}</h5><div class="big">${R(u)}</div><div style="font-weight:600;margin-top:2px">${L.uvl[i]}</div>
+ <div class="uvbar"><b style="left:calc(${Math.min(u/11,1)*100}% - 4px)"></b></div><div class="note">${L.uvmax}${R(w.uvmax)}</div></div>`;
+}
+function openUrl(u){post({type:'open',url:u})}
+function apiPanel(){
+ const L=t(),P=[['openmeteo','Open-Meteo','open-meteo.com','https://open-meteo.com/',1,L.hOm],['weatherapi','WeatherAPI','weatherapi.com','https://www.weatherapi.com/',0,L.hWa],['owm','OpenWeatherMap','openweathermap.org','https://openweathermap.org/api',0,L.hOw]];
+ return`<h5 style="font-size:12px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">${L.api}</h5><div class="sm">${L.apiHelp}</div>
+ <div class="seg" style="margin-top:10px">${P.map(x=>`<button class="${S.provider===x[0]?'on':''}" onclick="setProv('${x[0]}')">${x[1]}</button>`).join('')}</div>
+ ${P.map(x=>`<div class="aprov"><div class="lbl"><span>${x[1]}${x[4]?' <span class="sm">('+L.optional+')</span>':''}</span><a class="lnk" onclick="openUrl('${x[3]}')">${x[2]} ↗</a></div><div class="sm" style="margin-top:3px">${x[5]}</div><input class="kin" type="text" data-k="${x[0]}" placeholder="${L.keyPh}" value="${(S.keys[x[0]]||'').replace(/"/g,'')}" autocomplete="off" spellcheck="false"></div>`).join('')}
+ ${window._apiNote?`<div class="anote">${L[window._apiNote]}</div>`:''}`;
+}
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){S.keys[k]=e.target.value.trim();save()}});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.k)reloadAll()});
+function setProv(p){S.provider=p;save();reloadAll();if($('settings').classList.contains('open'))drawSettings()}
+const FS={en:'Feels',fa:'حس',ckb:'هەست'};
+function cmpTile(L){
+ const r=CMP[S.cur]||{},N=[['openmeteo','Open-Meteo'],['weatherapi','WeatherAPI'],['owm','OpenWeatherMap']];
+ const rows=N.map(([k,nm])=>{
+  const v=r[k];
+  if(v&&typeof v==='object')return`<div class="cmp"><span class="nm">${nm}</span><span class="ic"><img src="icons/wk-${v.cond}.svg"></span><span class="tp">${R(cv(v.temp))}°</span><span class="mt"><b>${L.c[v.cond]}</b> · ${FS[S.lang]} <bdi>${R(cv(v.feels))}°</bdi> · <bdi>${R(sv(v.wind))} ${su()}</bdi></span></div>`;
+  return`<div class="cmp"><span class="nm">${nm}</span><span class="ic" style="opacity:.3"></span><span class="tp">—</span><span class="mt">${v==='nokey'?L.nokey:L.unav}</span></div>`}).join('');
+ return`<div class="tile full"><h5>${L.cmp}</h5><div class="cmplist">${rows}</div></div>`;
+}
+function side(w){
+ const L=t(),loc=S.lang==='en'?'en':S.lang==='fa'?'fa':'ckb';
+ $('sideTitle').textContent=t().more;
+ const ds=w.days,gmin=Math.min(...ds.map(x=>x.lo)),gmax=Math.max(...ds.map(x=>x.hi)),rg=Math.max(gmax-gmin,1);
+ const nm=d=>{const dt=new Date(d+'T12:00');try{return dt.toLocaleDateString(loc,{weekday:'short'})}catch(e){return dt.toLocaleDateString('fa',{weekday:'short'})}};
+ const days=`<div class="tile"><h5>${L.days10}</h5>`+ds.map((x,i)=>{
+  const l=(x.lo-gmin)/rg*100,wd=Math.max((x.hi-x.lo)/rg*100,4);
+  const PS=S.lang==='en'?'left':'right';
+  const dot=i===0?`<b style="${PS}:calc(${Math.min(Math.max((w.temp-gmin)/rg*100,0),100)}% - 3px)"></b>`:'';
+  return`<div class="dr"><span>${i===0?L.today:nm(x.d)}</span><img src="icons/wk-${cond(x.code,null,1)}.svg"><span class="lo">${R(cv(x.lo))}°</span><div class="bar"><i style="${PS}:${l}%;width:${wd}%"></i>${dot}</div><span class="hi">${R(cv(x.hi))}°</span></div>`}).join('')+'</div>';
+ // feels
+ const df=w.feels-w.temp,fn=df<-1?L.fWind:df>1?L.fHum:L.fSame;
+ const feels=`<div class="tile"><h5>${L.feels}</h5><div class="big">${R(cv(w.feels))}°</div><div class="note">${fn}</div></div>`;
+ // averages
+ const c=S.cities[S.cur],av=AVG[c.lat+','+c.lon+w.now.substr(0,10)];
+ let avgT='';
+ if(av!=null){const dd=cv(w.hi)-cv(av)-(S.unit==='F'?32-32:0),diff=R((w.hi-av)*(S.unit==='F'?1.8:1));
+  avgT=`<div class="tile"><h5>${L.avg}</h5><div class="big">${diff>0?'+':''}${diff}°</div><div style="font-weight:600;font-size:14px;margin-top:2px">${diff>0?L.aAbove:diff<0?L.aBelow:L.aSame}</div>
+  <div class="note"><div class="split sm"><div>${L.today}</div><b style="color:var(--fg)">H:${R(cv(w.hi))}°</b></div><div class="split sm"><div>${L.avgT}</div><b style="color:var(--fg)">H:${R(cv(av))}°</b></div></div></div>`;}
+ else avgT=`<div class="tile"><h5>${L.avg}</h5><div class="big">…</div></div>`;
+ // precip
+ const p0=w.precip[0],rest=w.precip.slice(1).reduce((a,b)=>a+(b||0),0);
+ const precip=`<div class="tile"><h5>${L.precip}</h5><div class="big">${p0.toFixed(p0<10?1:0).replace('.0','')} mm</div><div style="font-weight:600">${L.today}</div><div class="note">${rest<0.1?L.pNone:L.pSome+rest.toFixed(1).replace('.0','')+' mm'}</div></div>`;
+ // visibility
+ const vk=w.vis/1000,vv=dv(w.vis);
+ const vis=`<div class="tile"><h5>${L.vis}</h5><div class="big">${R(vv)} ${S.dist}</div><div class="note">${vk>=10?L.vClear:vk>=5?L.vGood:L.vLow}</div></div>`;
+ const hum=`<div class="tile"><h5>${L.hum}</h5><div class="big">${R(w.hum)}%</div><div class="note">${L.dew.replace('{x}','\u2066'+R(cv(w.dew))+'°\u2069')}</div></div>`;
+ const pres=`<div class="tile"><h5>${L.press}</h5><div style="text-align:center">${gauge(w)}</div><div class="split sm" style="justify-content:space-between"><span>${L.low}</span><span>${L.high}</span></div></div>`;
+ const wind=`<div class="tile full"><h5>${L.wind}</h5><div class="split"><div><div class="kv"><span>${L.wind}</span><span>${R(sv(w.wind))} ${su()}</span></div><div class="kv"><span>${L.gusts}</span><span>${R(sv(w.gust))} ${su()}</span></div><div class="kv"><span>${L.dir}</span><span>${R(w.wdir)}° ${D16[Math.round(w.wdir/22.5)%16]}</span></div></div>${compass(w)}</div></div>`;
+ const m=moonInfo();
+ const moon=`<div class="tile full"><h5>${L.ph[m.ph]}</h5><div class="split"><div><div class="kv"><span>${L.illum}</span><span>${R(m.illum*100)}%</span></div><div class="kv"><span>${L.age}</span><span>${R(m.age)} ${L.days}</span></div><div class="kv"><span>${L.nfull}</span><span>${R(m.next)} ${L.days}</span></div></div>${moonSvg(m.p)}</div></div>`;
+ $('sideBody').innerHTML=days+cmpTile(L)+`<div class="grid">${feels}${avgT}${precip}${vis}${hum}${pres}</div>`+wind+moon+`<div class="grid" style="margin-top:10px">${sunTile(w,L)}${uvTile(w,L)}</div><div class="credits">Open-Meteo.com (CC BY 4.0) · WeatherAPI.com · OpenWeatherMap</div>`;
+}
+function render(){
+ const L=t(),c=S.cities[S.cur],w=W[S.cur];
+ const has=!!c;
+ $('empty').style.display=has?'none':'flex';
+ ['main','chart','art','dots','pinb','prev','next','cityName'].forEach(id=>$(id).style.display=has?'':'none');
+ $('emptyTxt').textContent=L.noc;$('emptyBtn').textContent=L.addb;
+ $('sideTitle').textContent='';
+ if(!has){$('sideBody').innerHTML='';return}
+ $('cityName').textContent=c.name;
+ $('dots').innerHTML=S.cities.map((_,i)=>`<i class="${i===S.cur?'on':''}" onclick="go(${i})"></i>`).join('');
+ $('pinb').className='pinb'+(S.cur===S.pinned?' on':'');$('pinb').title=L.pin;
+ $('prev').style.display=$('next').style.display=S.cities.length>1?'':'none';
+ if(!w){$('main').innerHTML='<div style="color:#999;padding-top:40px">…</div>';$('chart').innerHTML='';$('art').innerHTML=art('cloudy');$('sideBody').innerHTML='';return}
+ $('art').innerHTML=art(w.cond);side(w);
+ const vis=dv(w.vis),vs=vis>=10?R(vis):vis.toFixed(1).replace('.0','');
+ $('main').innerHTML=`<div class="temp"><b>${R(cv(w.temp))}</b><sup>°</sup><div class="cond"><div>${L.c[w.cond]}</div><small>↑ ${R(cv(w.hi))}°${S.unit}</small><small>↓ ${R(cv(w.lo))}°${S.unit}</small></div></div>
+ <div class="stats"><div>${R(w.hum)}%<small>${L.hum}</small></div><div>${vs}${S.dist}<small>${L.vis}</small></div><div>${R(w.uv)}<small>${L.uv}</small></div></div>`;
+ $('chart').innerHTML=chart(w);
+ localize($('app'));
+}
+function go(i){const n=S.cities.length;if(!n)return;S.cur=(i+n)%n;save();render();if(!W[S.cur]||Date.now()-W[S.cur].at>600000)load(S.cur)}
+$('prev').onclick=()=>go(S.cur-1);$('next').onclick=()=>go(S.cur+1);
+document.addEventListener('keydown',e=>{if($('settings').classList.contains('open'))return;if(e.key==='ArrowLeft')go(S.cur-1);if(e.key==='ArrowRight')go(S.cur+1);});
+$('pinb').onclick=()=>{S.pinned=S.cur;save();render();tray()};
+$('menuBtn').onclick=openSettings;$('emptyBtn').onclick=openSettings;
+/* settings */
+let timer;
+function openSettings(){$('settings').classList.add('open');drawSettings()}
+function closeSettings(){$('settings').classList.remove('open');render();tray()}
+window._stab=window._stab||'city';
+function tabSet(x){window._stab=x;drawSettings()}
+function drawSettings(res){
+ const L=t(),rtl=S.lang!=='en'?'rtl':'',tb=window._stab;
+ let body='';
+ if(tb==='city')body=`<div class="card"><input type="text" id="q" placeholder="${L.search}" value="${(window._q||'').replace(/"/g,'')}" autocomplete="off"><div id="res"></div></div>
+ <h3>${L.cities}</h3><div class="card">${S.cities.map((c,i)=>`<div class="row"><div>${c.name}<div class="sub">${[c.admin,c.country].filter(Boolean).join('، ')}</div></div><div><button class="pin ${i===S.pinned?'on':''}" onclick="pin(${i})" title="${L.pin}">★</button><button onclick="del(${i})">✕</button></div></div>`).join('')||`<div class="row sub">—</div>`}</div>`;
+ else if(tb==='api')body=`<div class="card" style="padding:14px" id="apiBox2">${apiPanel()}</div>`;
+ else if(tb==='about')body=`<div style="text-align:center;padding:10px 6px"><img class="logo" src="logo.png"><p style="margin:22px 0 14px;line-height:1.9;font-size:15px">${L.about}</p><a class="lnk" style="font-size:15px" onclick="openUrl('https://www.linux.krd')">www.linux.krd</a></div>`;
+ else body=`<div class="card">
+ <div class="row"><span>${L.temp}</span><div class="seg"><button class="${S.unit==='C'?'on':''}" onclick="setU('unit','C')">°C</button><button class="${S.unit==='F'?'on':''}" onclick="setU('unit','F')">°F</button></div></div>
+ <div class="row"><span>${L.dist}</span><div class="seg"><button class="${S.dist==='km'?'on':''}" onclick="setU('dist','km')">km</button><button class="${S.dist==='mi'?'on':''}" onclick="setU('dist','mi')">mi</button></div></div>
+ <div class="row"><span>${L.lang}</span><div class="seg"><button class="${S.lang==='ckb'?'on':''}" onclick="setU('lang','ckb')">کوردی</button><button class="${S.lang==='fa'?'on':''}" onclick="setU('lang','fa')">فارسی</button><button class="${S.lang==='en'?'on':''}" onclick="setU('lang','en')">EN</button></div></div></div>`;
+ $('settings').innerHTML=`<div class="${rtl}"><h2><button class="back" onclick="closeSettings()">${rtl?'›':'‹'}</button>${L.settings}</h2>
+ <div class="seg stabs">${[['city',L.tabCity],['api',L.tabApi],['units',L.tabUnits],['about',L.tabAbout]].map(x=>`<button class="${tb===x[0]?'on':''}" onclick="tabSet('${x[0]}')">${x[1]}</button>`).join('')}</div>${body}</div>`;
+ const q=$('q');if(q){q.oninput=()=>{window._q=q.value;clearTimeout(timer);timer=setTimeout(()=>search(q.value),350)};if(res)showRes(res);else if(window._res&&window._res.length&&window._q)showRes(window._res)}
+ localize($('settings'));
+}
+async function search(v){
+ if(v.trim().length<2){$('res').innerHTML='';return}
+ try{
+  const lg=S.lang==='fa'?'fa':'en';
+  const j=await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=10&language=${lg}`)).json();
+  window._res=j.results||[];showRes(window._res);
+ }catch(e){}
+}
+function showRes(rs){
+ $('res').innerHTML=rs.length?rs.map((c,i)=>`<div class="row res" onclick="addC(${i})"><div>${c.name}<div class="sub">${[c.admin1,c.country].filter(Boolean).join(', ')}</div></div><span>＋</span></div>`).join(''):(window._q&&window._q.length>1?`<div class="row sub">${t().noRes}</div>`:'');
+}
+function addC(i){
+ const c=window._res[i];
+ if(S.cities.some(x=>Math.abs(x.lat-c.latitude)<.01&&Math.abs(x.lon-c.longitude)<.01))return;
+ S.cities.push({name:c.name,admin:c.admin1||'',country:c.country||'',lat:c.latitude,lon:c.longitude});
+ S.cur=S.cities.length-1;window._q='';window._res=[];save();load(S.cur);drawSettings();
+}
+function del(i){
+ S.cities.splice(i,1);
+ if(S.pinned>=S.cities.length)S.pinned=0;if(S.cur>=S.cities.length)S.cur=Math.max(0,S.cities.length-1);
+ Object.keys(W).forEach(k=>delete W[k]);save();drawSettings();S.cities.forEach((_,k)=>load(k));
+}
+function pin(i){S.pinned=i;save();drawSettings();tray()}
+function setU(k,v){S[k]=v;save();applyLang();drawSettings();render();tray()}
+function boot(){applyLang();render();S.cities.forEach((_,i)=>load(i));setInterval(()=>S.cities.forEach((_,i)=>load(i)),15*60*1000)}
+boot();
+</script></body></html>

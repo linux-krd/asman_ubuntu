@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=آسمان
+Name[fa]=آسمان
+Name[en]=Asman
+Comment=Weather / آب و هوا
+Exec=asman
+Icon=asman
+Type=Application
+Categories=Utility;
+StartupWMClass=org.asman.Weather

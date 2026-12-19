@@ -1,0 +1,12 @@
+Package: asman
+Version: 1.7.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1 | gir1.2-webkit2-4.0, gir1.2-ayatanaappindicator3-0.1 | gir1.2-appindicator3-0.1
+Conflicts: weather-krd
+Replaces: weather-krd
+Maintainer: Asman <noreply@example.com>
+Description: Asman (آسمان) weather app with top-bar city and temperature
+ Weather app with Open-Meteo, WeatherAPI and OpenWeatherMap support,
+ 10-day forecast, detail tiles, light/dark theme and a top-bar indicator.
